@@ -1,0 +1,2505 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Deutsch Karten" />
+  <title>Deutsch Karten — German Flashcards & Quiz</title>
+  <style>
+    /* ==================== CSS VARIABLES & THEME TOKENS ==================== */
+    :root {
+      --bg-outer: #eef2f6;
+      --bg-app: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-nav: rgba(255, 255, 255, 0.96);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-faint: #94a3b8;
+      --border-color: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --primary-text: #4338ca;
+
+      /* Article Gender Colors */
+      --der-color: #2563eb;
+      --der-bg: #eff6ff;
+      --der-border: #bfdbfe;
+      --der-text: #1d4ed8;
+
+      --die-color: #e11d48;
+      --die-bg: #fff1f2;
+      --die-border: #fecdd3;
+      --die-text: #be123c;
+
+      --das-color: #059669;
+      --das-bg: #ecfdf5;
+      --das-border: #a7f3d0;
+      --das-text: #047857;
+
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 32px -8px rgba(15, 23, 42, 0.18);
+    }
+
+    html.dark {
+      --bg-outer: #020617;
+      --bg-app: #0f172a;
+      --bg-card: #1e293b;
+      --bg-subtle: #334155;
+      --bg-nav: rgba(15, 23, 42, 0.96);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-faint: #64748b;
+      --border-color: #334155;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --primary-soft: rgba(99, 102, 241, 0.18);
+      --primary-text: #a5b4fc;
+
+      --der-color: #60a5fa;
+      --der-bg: rgba(37, 99, 235, 0.18);
+      --der-border: rgba(59, 130, 246, 0.45);
+      --der-text: #93c5fd;
+
+      --die-color: #fb7185;
+      --die-bg: rgba(225, 29, 72, 0.18);
+      --die-border: rgba(244, 63, 94, 0.45);
+      --die-text: #fda4af;
+
+      --das-color: #34d399;
+      --das-bg: rgba(5, 150, 105, 0.18);
+      --das-border: rgba(16, 185, 129, 0.45);
+      --das-text: #6ee7b7;
+
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 20px 35px -8px rgba(0, 0, 0, 0.5);
+    }
+
+    /* ==================== RESET & BASE LAYOUT ==================== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      user-select: none;
+      overscroll-behavior-y: contain;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      touch-action: manipulation;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== MOBILE APP SHELL ==================== */
+    #app {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background-color: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.12);
+      border-left: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+    }
+
+    /* ==================== TOP APP BAR ==================== */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: var(--bg-nav);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #4f46e5, #3730a3);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .pill-streak {
+      background-color: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    html.dark .pill-streak {
+      background-color: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .pill-score {
+      background-color: #d1fae5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    html.dark .pill-score {
+      background-color: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .install-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s;
+    }
+
+    /* ==================== CATEGORY SCROLL BAR ==================== */
+    .category-bar {
+      position: sticky;
+      top: 63px;
+      z-index: 25;
+      background-color: var(--bg-app);
+      border-bottom: 1px solid var(--border-color);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .category-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      flex-shrink: 0;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background-color: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      transition: all 0.15s;
+    }
+
+    .cat-pill.active {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.28);
+    }
+
+    /* ==================== TOAST BANNER ==================== */
+    #toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translate(-50%, -10px);
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast-inner {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background-color: #0f172a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      white-space: nowrap;
+    }
+
+    html.dark .toast-inner {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* ==================== MAIN CONTENT AREA ==================== */
+    main {
+      flex: 1;
+      padding: 16px 16px 96px 16px;
+      overflow-y: auto;
+    }
+
+    .section-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .badge-muted {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background-color: var(--bg-subtle);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .pill-control {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background-color: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* ==================== 3D FLASHCARD ==================== */
+    .card-stage {
+      perspective: 1100px;
+      width: 100%;
+      height: 390px;
+      cursor: pointer;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+
+    .card-inner.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background-color: var(--bg-card);
+      border-radius: 26px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-color);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      border-width: 2px;
+    }
+
+    .card-back.border-der { border-color: var(--der-color); }
+    .card-back.border-die { border-color: var(--die-color); }
+    .card-back.border-das { border-color: var(--das-color); }
+
+    .flip-prompt {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-text);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .svg-box-lg {
+      width: 220px;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .svg-box-sm {
+      width: 155px;
+      height: 102px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fc-english-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-align: center;
+    }
+
+    .fc-hint-line {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary-text);
+      min-height: 18px;
+      margin-top: 4px;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .fc-hint-line.visible {
+      opacity: 1;
+    }
+
+    .gender-badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-der { background-color: var(--der-bg); color: var(--der-text); }
+    .badge-die { background-color: var(--die-bg); color: var(--die-text); }
+    .badge-das { background-color: var(--das-bg); color: var(--das-text); }
+
+    .text-der { color: var(--der-color); }
+    .text-die { color: var(--die-color); }
+    .text-das { color: var(--das-color); }
+
+    .speak-btn {
+      padding: 8px 14px;
+      border-radius: 14px;
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    }
+
+    .german-word-line {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .english-sub-line {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    .example-box {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background-color: var(--bg-subtle);
+      text-align: center;
+    }
+
+    .example-de {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .example-en {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Flashcard Controls Grid */
+    .fc-controls {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      padding: 13px 12px;
+      border-radius: 18px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-soft {
+      padding: 13px 12px;
+      border-radius: 18px;
+      background-color: var(--primary-soft);
+      color: var(--primary-text);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      font-size: 14px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      padding: 13px 12px;
+      border-radius: 18px;
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* ==================== QUIZ CARDS & BUTTONS ==================== */
+    .section-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .quiz-prompt-card {
+      background-color: var(--bg-card);
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .aq-word-row {
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .aq-blank {
+      padding: 2px 12px;
+      border-radius: 12px;
+      background-color: var(--bg-subtle);
+      color: var(--primary-text);
+      border-bottom: 2px solid var(--primary);
+      min-width: 66px;
+    }
+
+    .aq-feedback {
+      min-height: 26px;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .article-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .aq-btn {
+      padding: 18px 8px;
+      border-radius: 22px;
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.12s, opacity 0.2s, box-shadow 0.2s;
+    }
+
+    .aq-btn-der {
+      background-color: var(--der-bg);
+      border-color: var(--der-border);
+      color: var(--der-text);
+    }
+
+    .aq-btn-die {
+      background-color: var(--die-bg);
+      border-color: var(--die-border);
+      color: var(--die-text);
+    }
+
+    .aq-btn-das {
+      background-color: var(--das-bg);
+      border-color: var(--das-border);
+      color: var(--das-text);
+    }
+
+    .aq-btn-main {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .aq-btn-sub {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      opacity: 0.78;
+    }
+
+    .ring-correct {
+      box-shadow: 0 0 0 3px #10b981 !important;
+      border-color: #10b981 !important;
+    }
+
+    .ring-wrong {
+      box-shadow: 0 0 0 3px #f43f5e !important;
+      border-color: #f43f5e !important;
+    }
+
+    .dimmed {
+      opacity: 0.42;
+    }
+
+    .full-next-btn {
+      width: 100%;
+      padding: 15px;
+      border-radius: 18px;
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.28);
+    }
+
+    /* Word Quiz Options */
+    .wq-options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wq-opt-btn {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 18px;
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-color);
+      text-align: left;
+      font-size: 16px;
+      font-weight: 800;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: border-color 0.15s, background-color 0.15s, opacity 0.2s;
+    }
+
+    .wq-opt-correct {
+      border-color: #10b981 !important;
+      background-color: var(--das-bg) !important;
+    }
+
+    .wq-opt-wrong {
+      border-color: #f43f5e !important;
+      background-color: var(--die-bg) !important;
+    }
+
+    .english-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background-color: var(--bg-subtle);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* ==================== WORD LIST & SEARCH ==================== */
+    .search-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 16px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .filter-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .wl-filter-btn {
+      flex-shrink: 0;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 2px solid transparent;
+    }
+
+    .wl-filter-btn.selected {
+      border-color: var(--primary);
+    }
+
+    .wl-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wl-item {
+      background-color: var(--bg-card);
+      border-radius: 18px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .wl-item:active {
+      transform: scale(0.99);
+    }
+
+    .wl-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .wl-thumb {
+      width: 64px;
+      height: 48px;
+      border-radius: 12px;
+      background-color: var(--bg-subtle);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .wl-word-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .wl-art-tag {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .bg-der { background-color: var(--der-color); }
+    .bg-die { background-color: var(--die-color); }
+    .bg-das { background-color: var(--das-color); }
+
+    .wl-noun {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .wl-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .wl-audio-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background-color: var(--primary-soft);
+      color: var(--primary-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ==================== MODAL (ADD CUSTOM WORD) ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: rgba(2, 6, 23, 0.65);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    @media (min-width: 520px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--bg-card);
+      border-radius: 26px 26px 0 0;
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (min-width: 520px) {
+      .modal-sheet {
+        border-radius: 26px;
+        border: 1px solid var(--border-color);
+      }
+    }
+
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .radio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .radio-card {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .radio-card input {
+      position: absolute;
+      opacity: 0;
+    }
+
+    .radio-face {
+      padding: 10px;
+      border-radius: 14px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      background-color: var(--bg-subtle);
+      border: 2px solid transparent;
+    }
+
+    .radio-card input:checked + .radio-face.r-der {
+      background-color: var(--der-bg);
+      border-color: var(--der-color);
+      color: var(--der-text);
+    }
+
+    .radio-card input:checked + .radio-face.r-die {
+      background-color: var(--die-bg);
+      border-color: var(--die-color);
+      color: var(--die-text);
+    }
+
+    .radio-card input:checked + .radio-face.r-das {
+      background-color: var(--das-bg);
+      border-color: var(--das-color);
+      color: var(--das-text);
+    }
+
+    /* ==================== BOTTOM NAVIGATION BAR ==================== */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--bg-nav);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-color);
+      padding: 8px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 30;
+    }
+
+    .nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 0;
+      color: var(--text-muted);
+    }
+
+    .nav-btn.active {
+      color: var(--primary-text);
+    }
+
+    .nav-pill {
+      padding: 4px 16px;
+      border-radius: 999px;
+      transition: background-color 0.2s;
+    }
+
+    .nav-btn.active .nav-pill {
+      background-color: var(--primary-soft);
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* Animations */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .animate-shake {
+      animation: shake 0.36s ease-in-out;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    .animate-pop {
+      animation: pop 0.25s ease-out;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="app">
+
+    <!-- ==================== TOP APP BAR ==================== -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+            <path d="M7 10h10"></path>
+            <path d="M7 14h6"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Deutsch Karten</div>
+          <div class="brand-sub">der · die · das Trainer</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="pwa-install-btn" class="install-btn hidden" type="button">Install</button>
+        <div id="streak-pill" class="stat-pill pill-streak" title="Current Streak">
+          <span>🔥</span><span id="streak-count">0</span>
+        </div>
+        <div class="stat-pill pill-score" title="Total Points">
+          <span>⭐</span><span id="score-count">0</span>
+        </div>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle Dark Mode">
+          <svg id="icon-sun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+          </svg>
+          <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== CATEGORY FILTER PILLS ==================== -->
+    <div id="category-bar" class="category-bar">
+      <button type="button" data-cat="all" class="cat-pill active">All Words (42)</button>
+      <button type="button" data-cat="Fahrzeuge" class="cat-pill">🚒 Fahrzeuge</button>
+      <button type="button" data-cat="Tiere" class="cat-pill">🐶 Tiere</button>
+      <button type="button" data-cat="Essen" class="cat-pill">🍎 Essen</button>
+      <button type="button" data-cat="Kleidung" class="cat-pill">👕 Kleidung</button>
+      <button type="button" data-cat="Haus" class="cat-pill">🏠 Haus</button>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" role="status" aria-live="polite">
+      <div class="toast-inner" id="toast-msg">Notification</div>
+    </div>
+
+    <!-- ==================== MAIN VIEWS ==================== -->
+    <main>
+
+      <!-- TAB 1: FLASHCARDS -->
+      <section id="view-flashcards" class="section-stack">
+        <div class="row-between">
+          <span id="fc-counter" class="badge-muted">1 / 42</span>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button id="fc-hint-toggle" type="button" class="pill-control">Show Hint: Off</button>
+            <button id="fc-shuffle" type="button" class="pill-control" title="Shuffle Cards">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                <polyline points="16 3 21 3 21 8"></polyline>
+                <line x1="4" y1="20" x2="21" y2="3"></line>
+                <polyline points="21 16 21 21 16 21"></polyline>
+                <line x1="15" y1="15" x2="21" y2="21"></line>
+                <line x1="4" y1="4" x2="9" y2="9"></line>
+              </svg>
+              Shuffle
+            </button>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div id="fc-progress" class="progress-fill" style="width: 5%;"></div>
+        </div>
+
+        <!-- 3D Flip Card -->
+        <div id="fc-card-wrapper" class="card-stage">
+          <div id="fc-card-inner" class="card-inner">
+
+            <!-- Front Face -->
+            <div class="card-face">
+              <div class="row-between" style="width:100%;">
+                <span id="fc-cat-badge" class="badge-muted">Fahrzeuge</span>
+                <span class="flip-prompt">Tap to flip ↻</span>
+              </div>
+
+              <div id="fc-front-svg" class="svg-box-lg"></div>
+
+              <div>
+                <h2 id="fc-english" class="fc-english-title">Concrete Mixer</h2>
+                <p id="fc-hint-text" class="fc-hint-line">Hint: der Be...</p>
+              </div>
+            </div>
+
+            <!-- Back Face -->
+            <div id="fc-back-face" class="card-face card-back border-der">
+              <div class="row-between" style="width:100%;">
+                <span id="fc-gender-badge" class="gender-badge badge-der">Maskulin (der)</span>
+                <button id="fc-speak-btn" type="button" class="speak-btn">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  </svg>
+                  Hören
+                </button>
+              </div>
+
+              <div id="fc-back-svg" class="svg-box-sm"></div>
+
+              <div style="width:100%;">
+                <div class="german-word-line">
+                  <span id="fc-article" class="text-der">der</span>
+                  <span id="fc-noun">Betonmischer</span>
+                </div>
+                <div id="fc-back-english" class="english-sub-line">concrete mixer</div>
+                <div class="example-box">
+                  <div id="fc-example-de" class="example-de">„Der Betonmischer dreht sich schnell.“</div>
+                  <div id="fc-example-en" class="example-en">The concrete mixer spins fast.</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="fc-controls">
+          <button id="fc-prev" type="button" class="btn-secondary">‹ Prev</button>
+          <button id="fc-flip-btn" type="button" class="btn-soft">Flip Card</button>
+          <button id="fc-next" type="button" class="btn-primary">Next ›</button>
+        </div>
+
+        <div class="legend-row">
+          <span class="legend-item"><span class="dot" style="background:var(--der-color);"></span>der (m)</span>
+          <span class="legend-item"><span class="dot" style="background:var(--die-color);"></span>die (f)</span>
+          <span class="legend-item"><span class="dot" style="background:var(--das-color);"></span>das (n)</span>
+        </div>
+      </section>
+
+      <!-- TAB 2: DER / DIE / DAS ARTICLE QUIZ -->
+      <section id="view-articles" class="section-stack hidden">
+        <div class="row-between">
+          <div>
+            <h2 class="section-title">der, die oder das?</h2>
+            <p class="section-sub">Choose the correct German article</p>
+          </div>
+          <span id="aq-stats" class="badge-muted">0 / 0 Correct</span>
+        </div>
+
+        <div class="quiz-prompt-card">
+          <div id="aq-svg" class="svg-box-lg"></div>
+          <div>
+            <div id="aq-english" class="english-sub-line" style="margin-bottom:6px;">Fahrzeuge · concrete mixer</div>
+            <div class="aq-word-row">
+              <span id="aq-blank" class="aq-blank">_____</span>
+              <span id="aq-noun">Betonmischer</span>
+            </div>
+          </div>
+          <div id="aq-feedback" class="aq-feedback"></div>
+        </div>
+
+        <div class="article-grid">
+          <button type="button" data-article="der" class="aq-btn aq-btn-der">
+            <span class="aq-btn-main">der</span>
+            <span class="aq-btn-sub">Maskulin</span>
+          </button>
+          <button type="button" data-article="die" class="aq-btn aq-btn-die">
+            <span class="aq-btn-main">die</span>
+            <span class="aq-btn-sub">Feminin</span>
+          </button>
+          <button type="button" data-article="das" class="aq-btn aq-btn-das">
+            <span class="aq-btn-main">das</span>
+            <span class="aq-btn-sub">Neutrum</span>
+          </button>
+        </div>
+
+        <button id="aq-next-btn" type="button" class="full-next-btn hidden">Next Question →</button>
+      </section>
+
+      <!-- TAB 3: CHOOSE THE WORD QUIZ -->
+      <section id="view-wordquiz" class="section-stack hidden">
+        <div class="row-between">
+          <div>
+            <h2 class="section-title">Welches Wort passt?</h2>
+            <p class="section-sub">Pick the matching German word</p>
+          </div>
+          <span id="wq-stats" class="badge-muted">0 / 0 Correct</span>
+        </div>
+
+        <div class="quiz-prompt-card">
+          <div id="wq-svg" class="svg-box-lg"></div>
+          <div class="english-chip">
+            <span style="color:var(--text-muted);">English:</span>
+            <span id="wq-english">Fire Engine</span>
+          </div>
+        </div>
+
+        <div id="wq-options" class="wq-options-list"></div>
+
+        <button id="wq-next-btn" type="button" class="full-next-btn hidden">Continue →</button>
+      </section>
+
+      <!-- TAB 4: WORD LIST & SEARCH -->
+      <section id="view-wordlist" class="section-stack hidden">
+        <div class="row-between">
+          <div>
+            <h2 class="section-title">Vokabelliste</h2>
+            <p class="section-sub">Tap any card to hear pronunciation</p>
+          </div>
+          <button id="open-add-modal" type="button" class="btn-primary" style="padding:8px 14px; border-radius:999px; font-size:12px;">
+            + Add Word
+          </button>
+        </div>
+
+        <input id="wl-search" type="search" class="search-input" placeholder="Search German or English word..." />
+
+        <div class="filter-row">
+          <button type="button" data-filter="all" class="wl-filter-btn selected" style="background:var(--text-main); color:var(--bg-app);">All (42)</button>
+          <button type="button" data-filter="der" class="wl-filter-btn badge-der">der (Maskulin)</button>
+          <button type="button" data-filter="die" class="wl-filter-btn badge-die">die (Feminin)</button>
+          <button type="button" data-filter="das" class="wl-filter-btn badge-das">das (Neutrum)</button>
+        </div>
+
+        <div id="wl-container" class="wl-cards"></div>
+      </section>
+
+    </main>
+
+    <!-- ==================== ADD CUSTOM WORD MODAL ==================== -->
+    <div id="add-modal" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="row-between">
+          <h3 class="section-title">Add New German Word</h3>
+          <button id="close-add-modal" type="button" class="icon-btn" aria-label="Close">✕</button>
+        </div>
+
+        <form id="add-word-form" class="section-stack">
+          <div>
+            <span class="form-label">Article (Gender)</span>
+            <div class="radio-grid">
+              <label class="radio-card">
+                <input type="radio" name="new-article" value="der" checked />
+                <div class="radio-face r-der">der</div>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="new-article" value="die" />
+                <div class="radio-face r-die">die</div>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="new-article" value="das" />
+                <div class="radio-face r-das">das</div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label for="new-category" class="form-label">Category</label>
+            <select id="new-category" class="form-input">
+              <option value="Fahrzeuge">🚒 Fahrzeuge (Vehicles)</option>
+              <option value="Tiere">🐶 Tiere (Animals)</option>
+              <option value="Essen">🍎 Essen (Food)</option>
+              <option value="Kleidung">👕 Kleidung (Clothes)</option>
+              <option value="Haus">🏠 Haus (Household)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="new-noun" class="form-label">German Noun</label>
+            <input id="new-noun" type="text" required placeholder="e.g., Fahrrad" class="form-input" />
+          </div>
+
+          <div>
+            <label for="new-english" class="form-label">English Translation</label>
+            <input id="new-english" type="text" required placeholder="e.g., bicycle" class="form-input" />
+          </div>
+
+          <button type="submit" class="full-next-btn">Save to Deck</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== ANDROID BOTTOM NAVIGATION ==================== -->
+    <nav class="bottom-nav">
+      <button type="button" data-tab="flashcards" class="nav-btn active">
+        <div class="nav-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+            <path d="M7 15h4"></path><path d="M7 11h10"></path>
+          </svg>
+        </div>
+        <span class="nav-label">Cards</span>
+      </button>
+
+      <button type="button" data-tab="articles" class="nav-btn">
+        <div class="nav-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </div>
+        <span class="nav-label">der / die / das</span>
+      </button>
+
+      <button type="button" data-tab="wordquiz" class="nav-btn">
+        <div class="nav-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        </div>
+        <span class="nav-label">Word Quiz</span>
+      </button>
+
+      <button type="button" data-tab="wordlist" class="nav-btn">
+        <div class="nav-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+          </svg>
+        </div>
+        <span class="nav-label">Word List</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    /**
+     * ==================== SAFE STORAGE & SANDBOX HELPERS ====================
+     * Prevents SecurityError in sandboxed iframes (e.g., Gemini preview)
+     * while persisting data when hosted on GitHub Pages or Android PWA.
+     */
+    const memoryStore = {};
+    function safeGetStorage(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (e) {
+        return memoryStore[key] || null;
+      }
+    }
+
+    function safeSetStorage(key, val) {
+      memoryStore[key] = val;
+      try {
+        window.localStorage.setItem(key, val);
+      } catch (e) {}
+    }
+
+    /**
+     * Only register Service Worker & dynamic PWA Manifest when running top-level
+     * over HTTP/HTTPS (such as GitHub Pages), never inside sandboxed iframes.
+     */
+    (function setupPWA() {
+      try {
+        const isTopLevelHttp = (window.top === window.self) &&
+          (window.location.protocol === 'https:' || window.location.protocol === 'http:');
+        if (!isTopLevelHttp) return;
+
+        const iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
+          '<rect width="512" height="512" rx="112" fill="#4F46E5"/>' +
+          '<rect x="84" y="108" width="344" height="296" rx="44" fill="#FFFFFF"/>' +
+          '<rect x="84" y="108" width="344" height="84" rx="44" fill="#1E293B"/>' +
+          '<rect x="84" y="150" width="344" height="42" fill="#1E293B"/>' +
+          '<rect x="84" y="192" width="344" height="72" fill="#DC2626"/>' +
+          '<rect x="84" y="264" width="344" height="72" fill="#FACC15"/>' +
+          '<text x="256" y="382" font-family="sans-serif" font-weight="900" font-size="42" fill="#1E293B" text-anchor="middle">der · die · das</text>' +
+          '</svg>';
+
+        const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+        const manifest = {
+          name: 'Deutsch Karten — German Flashcards & Quiz',
+          short_name: 'Deutsch Karten',
+          description: 'Learn German vocabulary and der/die/das articles.',
+          start_url: window.location.pathname || './',
+          scope: './',
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#0f172a',
+          theme_color: '#4f46e5',
+          icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+        };
+
+        const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const mLink = document.createElement('link');
+        mLink.rel = 'manifest';
+        mLink.href = URL.createObjectURL(mBlob);
+        document.head.appendChild(mLink);
+
+        if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+          const swCode = "const C='dk-v3';self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./'])))});self.addEventListener('activate',e=>e.waitUntil(clients.claim()));self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));";
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch (e) {}
+    })();
+
+    /**
+     * ==================== CUSTOM INLINE SVG ILLUSTRATIONS (42 WORDS) ====================
+     */
+    const WORD_SVGS = {
+      // 1. FAHRZEUGE (10)
+      betonmischer: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <rect x="25" y="92" width="185" height="12" rx="4" fill="#334155"/>
+        <path d="M165 52 H198 L210 74 V96 H165 Z" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="2"/>
+        <path d="M182 57 H196 L204 72 H182 Z" fill="#93C5FD"/>
+        <g transform="rotate(-11 100 68)">
+          <ellipse cx="102" cy="68" rx="56" ry="30" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="2"/>
+          <path d="M62 47 Q102 42 142 47 L146 57 Q102 52 58 57 Z" fill="#F8FAFC"/>
+          <path d="M54 68 Q102 63 150 68 L148 79 Q102 74 56 79 Z" fill="#F8FAFC"/>
+        </g>
+        <path d="M26 46 L48 56 L44 82 L24 72 Z" fill="#1E40AF"/>
+        <g fill="#1E293B" stroke="#0F172A" stroke-width="2">
+          <circle cx="52" cy="106" r="14"/><circle cx="84" cy="106" r="14"/>
+          <circle cx="148" cy="106" r="14"/><circle cx="188" cy="106" r="14"/>
+        </g>
+        <g fill="#94A3B8">
+          <circle cx="52" cy="106" r="6"/><circle cx="84" cy="106" r="6"/>
+          <circle cx="148" cy="106" r="6"/><circle cx="188" cy="106" r="6"/>
+        </g>
+      </svg>`,
+
+      bagger: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <rect x="92" y="96" width="110" height="22" rx="11" fill="#334155" stroke="#0F172A" stroke-width="2.5"/>
+        <circle cx="106" cy="107" r="7" fill="#94A3B8"/><circle cx="148" cy="107" r="6" fill="#64748B"/><circle cx="188" cy="107" r="7" fill="#94A3B8"/>
+        <rect x="108" y="64" width="90" height="30" rx="6" fill="#EA580C" stroke="#9A3412" stroke-width="2"/>
+        <rect x="115" y="54" width="38" height="36" rx="4" fill="#F97316" stroke="#9A3412" stroke-width="2"/>
+        <rect x="120" y="59" width="24" height="18" rx="2" fill="#BAE6FD"/>
+        <path d="M138 74 L92 32 L58 76" fill="none" stroke="#EA580C" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M62 74 L34 86 Q26 106 48 112 L74 106 Z" fill="#475569" stroke="#1E293B" stroke-width="2.5"/>
+      </svg>`,
+
+      traktor: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <path d="M128 74 L68 42" stroke="#15803D" stroke-width="7" stroke-linecap="round"/>
+        <path d="M72 36 L44 46 L66 56 Z" fill="#1E293B"/>
+        <rect x="34" y="20" width="42" height="24" rx="4" transform="rotate(-14 55 32)" fill="#D97706" stroke="#92400E" stroke-width="2"/>
+        <path d="M132 42 H174 L182 72 H132 Z" fill="#166534" stroke="#052E16" stroke-width="2"/>
+        <rect x="138" y="47" width="32" height="22" rx="2" fill="#BAE6FD"/>
+        <rect x="92" y="66" width="44" height="26" rx="4" fill="#15803D" stroke="#052E16" stroke-width="2"/>
+        <circle cx="166" cy="96" r="24" fill="#1E293B" stroke="#0F172A" stroke-width="3"/>
+        <circle cx="166" cy="96" r="12" fill="#EAB308"/>
+        <circle cx="102" cy="104" r="15" fill="#1E293B" stroke="#0F172A" stroke-width="2.5"/>
+        <circle cx="102" cy="104" r="7" fill="#EAB308"/>
+      </svg>`,
+
+      lastwagen: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <rect x="86" y="34" width="134" height="62" rx="4" fill="#94A3B8" stroke="#475569" stroke-width="2"/>
+        <path d="M24 62 L34 38 H82 V96 H20 V74 Z" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="2"/>
+        <path d="M36 44 H62 V62 H29 Z" fill="#BAE6FD"/>
+        <g fill="#1E293B" stroke="#0F172A" stroke-width="2">
+          <circle cx="48" cy="102" r="13"/><circle cx="126" cy="102" r="13"/>
+          <circle cx="174" cy="102" r="13"/><circle cx="202" cy="102" r="13"/>
+        </g>
+        <g fill="#CBD5E1">
+          <circle cx="48" cy="102" r="5"/><circle cx="126" cy="102" r="5"/>
+          <circle cx="174" cy="102" r="5"/><circle cx="202" cy="102" r="5"/>
+        </g>
+      </svg>`,
+
+      zug: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <line x1="12" y1="106" x2="228" y2="106" stroke="#64748B" stroke-width="4" stroke-linecap="round"/>
+        <path d="M22 52 H184 C206 52 222 76 224 94 C224 99 218 102 210 102 H22 Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+        <path d="M22 82 H221 L223 89 H22 Z" fill="#DC2626"/>
+        <path d="M180 56 C196 56 208 66 212 75 H182 Z" fill="#0F172A"/>
+        <rect x="36" y="61" width="28" height="14" rx="3" fill="#1E293B"/>
+        <rect x="74" y="61" width="28" height="14" rx="3" fill="#1E293B"/>
+        <rect x="112" y="61" width="28" height="14" rx="3" fill="#1E293B"/>
+      </svg>`,
+
+      bus: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <rect x="20" y="36" width="198" height="62" rx="10" fill="#EA580C" stroke="#9A3412" stroke-width="2"/>
+        <path d="M24 44 H212 V68 H24 Z" fill="#1E293B"/>
+        <line x1="82" y1="44" x2="82" y2="68" stroke="#475569" stroke-width="2"/>
+        <line x1="138" y1="44" x2="138" y2="68" stroke="#475569" stroke-width="2"/>
+        <g fill="#1E293B" stroke="#0F172A" stroke-width="2">
+          <circle cx="58" cy="100" r="13"/><circle cx="172" cy="100" r="13"/><circle cx="198" cy="100" r="13"/>
+        </g>
+        <g fill="#CBD5E1">
+          <circle cx="58" cy="100" r="5"/><circle cx="172" cy="100" r="5"/><circle cx="198" cy="100" r="5"/>
+        </g>
+      </svg>`,
+
+      feuerwehrauto: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <rect x="76" y="54" width="142" height="44" rx="4" fill="#DC2626" stroke="#991B1B" stroke-width="2"/>
+        <rect x="92" y="60" width="34" height="32" rx="2" fill="#CBD5E1"/>
+        <path d="M22 66 L30 46 H74 V98 H20 V78 Z" fill="#DC2626" stroke="#991B1B" stroke-width="2"/>
+        <rect x="32" y="51" width="26" height="18" rx="2" fill="#BAE6FD"/>
+        <rect x="52" y="38" width="10" height="8" rx="3" fill="#2563EB"/>
+        <g transform="rotate(-7 130 42)">
+          <rect x="34" y="32" width="178" height="12" rx="2" fill="#94A3B8" stroke="#475569" stroke-width="1.5"/>
+          <line x1="40" y1="38" x2="206" y2="38" stroke="#475569" stroke-width="1.5" stroke-dasharray="6 6"/>
+        </g>
+        <g fill="#1E293B" stroke="#0F172A" stroke-width="2">
+          <circle cx="52" cy="102" r="13"/><circle cx="176" cy="102" r="13"/><circle cx="202" cy="102" r="13"/>
+        </g>
+        <g fill="#CBD5E1">
+          <circle cx="52" cy="102" r="5"/><circle cx="176" cy="102" r="5"/><circle cx="202" cy="102" r="5"/>
+        </g>
+      </svg>`,
+
+      krankenwagen: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <rect x="24" y="36" width="128" height="62" rx="5" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+        <path d="M152 44 H182 L212 72 V98 H152 Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+        <path d="M164 50 H180 L198 70 H164 Z" fill="#BAE6FD"/>
+        <rect x="24" y="68" width="188" height="11" fill="#EF4444"/>
+        <rect x="74" y="44" width="8" height="20" rx="1" fill="#EF4444"/>
+        <rect x="68" y="50" width="20" height="8" rx="1" fill="#EF4444"/>
+        <rect x="148" y="36" width="16" height="7" rx="3" fill="#2563EB"/>
+        <g fill="#1E293B" stroke="#0F172A" stroke-width="2">
+          <circle cx="62" cy="102" r="13"/><circle cx="182" cy="102" r="13"/>
+        </g>
+        <g fill="#CBD5E1">
+          <circle cx="62" cy="102" r="5"/><circle cx="182" cy="102" r="5"/>
+        </g>
+      </svg>`,
+
+      polizeiauto: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <path d="M24 72 L38 50 H148 L184 68 L214 74 V94 H22 Z" fill="#E2E8F0" stroke="#64748B" stroke-width="2"/>
+        <path d="M23 73 H213 V85 H23 Z" fill="#1D4ED8"/>
+        <line x1="24" y1="72" x2="212" y2="72" stroke="#FACC15" stroke-width="2.5"/>
+        <path d="M44 54 H86 V68 H36 Z" fill="#1E293B"/>
+        <path d="M92 54 H142 L166 68 H92 Z" fill="#1E293B"/>
+        <rect x="92" y="42" width="28" height="8" rx="3" fill="#2563EB"/>
+        <g fill="#1E293B" stroke="#0F172A" stroke-width="2">
+          <circle cx="62" cy="96" r="14"/><circle cx="178" cy="96" r="14"/>
+        </g>
+        <g fill="#CBD5E1">
+          <circle cx="62" cy="96" r="6"/><circle cx="178" cy="96" r="6"/>
+        </g>
+      </svg>`,
+
+      muellfahrzeug: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <path d="M22 64 L30 46 H74 V96 H20 V74 Z" fill="#EA580C" stroke="#9A3412" stroke-width="2"/>
+        <rect x="30" y="51" width="28" height="20" rx="2" fill="#94A3B8"/>
+        <rect x="78" y="42" width="96" height="54" rx="3" fill="#F97316" stroke="#9A3412" stroke-width="2"/>
+        <path d="M174 42 L214 58 L218 96 L186 102 L174 86 Z" fill="#EA580C" stroke="#9A3412" stroke-width="2"/>
+        <g fill="#1E293B" stroke="#0F172A" stroke-width="2">
+          <circle cx="52" cy="104" r="13"/><circle cx="152" cy="104" r="13"/>
+        </g>
+        <g fill="#CBD5E1">
+          <circle cx="52" cy="104" r="5"/><circle cx="152" cy="104" r="5"/>
+        </g>
+      </svg>`,
+
+      // 2. TIERE (8)
+      hund: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <path d="M62 76 Q42 52 54 42" fill="none" stroke="#B45309" stroke-width="9" stroke-linecap="round"/>
+        <rect x="60" y="64" width="84" height="40" rx="20" fill="#D97706" stroke="#92400E" stroke-width="2"/>
+        <rect x="68" y="94" width="12" height="28" rx="6" fill="#B45309"/>
+        <rect x="124" y="94" width="12" height="28" rx="6" fill="#B45309"/>
+        <circle cx="154" cy="54" r="24" fill="#D97706" stroke="#92400E" stroke-width="2"/>
+        <ellipse cx="174" cy="60" rx="14" ry="10" fill="#FDE68A"/>
+        <circle cx="184" cy="57" r="4.5" fill="#1E293B"/>
+        <ellipse cx="142" cy="60" rx="8" ry="16" transform="rotate(14 142 60)" fill="#78350F"/>
+        <circle cx="160" cy="48" r="3.5" fill="#0F172A"/>
+      </svg>`,
+
+      katze: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <path d="M74 102 Q42 102 44 74 Q46 56 60 62" fill="none" stroke="#475569" stroke-width="9" stroke-linecap="round"/>
+        <ellipse cx="116" cy="90" rx="34" ry="32" fill="#64748B" stroke="#334155" stroke-width="2"/>
+        <polygon points="88,46 96,18 112,38" fill="#64748B" stroke="#334155" stroke-width="2"/>
+        <polygon points="144,46 136,18 120,38" fill="#64748B" stroke="#334155" stroke-width="2"/>
+        <circle cx="116" cy="54" r="26" fill="#64748B" stroke="#334155" stroke-width="2"/>
+        <circle cx="106" cy="50" r="4" fill="#10B981"/><circle cx="126" cy="50" r="4" fill="#10B981"/>
+        <polygon points="113,58 119,58 116,62" fill="#FB7185"/>
+        <line x1="76" y1="56" x2="98" y2="58" stroke="#E2E8F0" stroke-width="1.8"/>
+        <line x1="134" y1="58" x2="156" y2="56" stroke="#E2E8F0" stroke-width="1.8"/>
+      </svg>`,
+
+      pferd: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <path d="M56 64 Q36 74 42 104" fill="none" stroke="#451A03" stroke-width="10" stroke-linecap="round"/>
+        <rect x="66" y="86" width="11" height="36" rx="5" fill="#78350F"/>
+        <rect x="132" y="86" width="11" height="36" rx="5" fill="#78350F"/>
+        <rect x="58" y="58" width="90" height="38" rx="19" fill="#92400E" stroke="#451A03" stroke-width="2"/>
+        <path d="M126 68 L142 32 L162 40 L146 76 Z" fill="#92400E"/>
+        <ellipse cx="164" cy="40" rx="22" ry="13" transform="rotate(24 164 40)" fill="#92400E" stroke="#451A03" stroke-width="2"/>
+        <ellipse cx="179" cy="47" rx="9" ry="8" fill="#D97706"/>
+        <circle cx="158" cy="34" r="3" fill="#0F172A"/>
+      </svg>`,
+
+      kuh: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <rect x="66" y="88" width="12" height="32" rx="5" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+        <rect x="132" y="88" width="12" height="32" rx="5" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+        <rect x="56" y="54" width="96" height="44" rx="20" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+        <circle cx="88" cy="70" r="12" fill="#1E293B"/><circle cx="122" cy="80" r="10" fill="#1E293B"/>
+        <rect x="138" y="34" width="44" height="42" rx="16" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+        <path d="M144 34 Q138 20 148 22" fill="none" stroke="#FBBF24" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M176 34 Q182 20 172 22" fill="none" stroke="#FBBF24" stroke-width="4.5" stroke-linecap="round"/>
+        <ellipse cx="160" cy="64" rx="18" ry="11" fill="#FBCFE8"/>
+        <circle cx="150" cy="48" r="3.5" fill="#0F172A"/><circle cx="170" cy="48" r="3.5" fill="#0F172A"/>
+      </svg>`,
+
+      schwein: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <path d="M58 72 Q42 64 48 54 Q54 48 58 58" fill="none" stroke="#F472B6" stroke-width="4" stroke-linecap="round"/>
+        <rect x="74" y="92" width="12" height="26" rx="5" fill="#F472B6"/>
+        <rect x="132" y="92" width="12" height="26" rx="5" fill="#F472B6"/>
+        <ellipse cx="110" cy="76" rx="52" ry="32" fill="#F9A8D4" stroke="#EC4899" stroke-width="2"/>
+        <circle cx="156" cy="66" r="24" fill="#F9A8D4" stroke="#EC4899" stroke-width="2"/>
+        <ellipse cx="176" cy="70" rx="11" ry="9" fill="#F472B6" stroke="#DB2777" stroke-width="1.5"/>
+        <circle cx="158" cy="58" r="3.5" fill="#0F172A"/>
+      </svg>`,
+
+      vogel: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <line x1="36" y1="112" x2="204" y2="104" stroke="#78350F" stroke-width="6" stroke-linecap="round"/>
+        <polygon points="84,76 48,66 56,88" fill="#0284C7"/>
+        <ellipse cx="116" cy="68" rx="36" ry="26" fill="#38BDF8" stroke="#0284C7" stroke-width="2"/>
+        <ellipse cx="110" cy="70" rx="20" ry="13" transform="rotate(-12 110 70)" fill="#0284C7"/>
+        <polygon points="150,58 172,64 150,70" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5"/>
+        <circle cx="136" cy="58" r="4" fill="#0F172A"/>
+      </svg>`,
+
+      elefant: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <rect x="64" y="88" width="18" height="32" rx="6" fill="#64748B"/>
+        <rect x="126" y="88" width="18" height="32" rx="6" fill="#64748B"/>
+        <rect x="54" y="46" width="98" height="54" rx="26" fill="#94A3B8" stroke="#475569" stroke-width="2"/>
+        <circle cx="152" cy="60" r="26" fill="#94A3B8" stroke="#475569" stroke-width="2"/>
+        <path d="M174 62 Q196 66 192 94 Q190 106 178 102" fill="none" stroke="#94A3B8" stroke-width="14" stroke-linecap="round"/>
+        <ellipse cx="134" cy="60" rx="14" ry="20" fill="#CBD5E1"/>
+        <circle cx="160" cy="52" r="3.5" fill="#0F172A"/>
+      </svg>`,
+
+      loewe: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <rect x="64" y="88" width="14" height="32" rx="6" fill="#F59E0B"/>
+        <rect x="126" y="88" width="14" height="32" rx="6" fill="#F59E0B"/>
+        <rect x="58" y="58" width="88" height="40" rx="20" fill="#FBBF24" stroke="#B45309" stroke-width="2"/>
+        <circle cx="152" cy="60" r="32" fill="#B45309"/>
+        <circle cx="156" cy="60" r="20" fill="#FBBF24"/>
+        <polygon points="160,62 168,62 164,67" fill="#78350F"/>
+        <circle cx="152" cy="54" r="3.5" fill="#0F172A"/>
+      </svg>`,
+
+      // 3. ESSEN (8)
+      apfel: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <path d="M120 44 Q122 26 130 22" fill="none" stroke="#78350F" stroke-width="5" stroke-linecap="round"/>
+        <path d="M122 32 Q144 20 152 34 Q138 44 122 32 Z" fill="#22C55E"/>
+        <path d="M120 46 C96 34 72 52 74 82 C76 108 98 122 120 114 C142 122 164 108 166 82 C168 52 144 34 120 46 Z" fill="#EF4444" stroke="#B91C1C" stroke-width="2.5"/>
+        <ellipse cx="94" cy="68" rx="6" ry="14" transform="rotate(-20 94 68)" fill="#FCA5A5" opacity="0.7"/>
+      </svg>`,
+
+      brot: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <path d="M48 82 C48 44 192 44 192 82 V104 C192 110 186 114 180 114 H60 C54 114 48 110 48 104 Z" fill="#D97706" stroke="#78350F" stroke-width="2.5"/>
+        <path d="M54 80 C54 48 186 48 186 80 Z" fill="#B45309"/>
+        <path d="M84 56 L96 72 M114 54 L126 72 M144 56 L156 72" stroke="#FDE68A" stroke-width="4" stroke-linecap="round"/>
+      </svg>`,
+
+      milch: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <rect x="86" y="52" width="68" height="72" rx="4" fill="#F8FAFC" stroke="#64748B" stroke-width="2"/>
+        <polygon points="86,52 120,28 154,52" fill="#E0F2FE" stroke="#64748B" stroke-width="2"/>
+        <rect x="86" y="74" width="68" height="28" fill="#38BDF8"/>
+        <rect x="108" y="34" width="24" height="8" rx="3" fill="#2563EB"/>
+      </svg>`,
+
+      kaese: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <polygon points="48,96 192,96 192,58 48,78" fill="#FACC15" stroke="#CA8A04" stroke-width="2.5"/>
+        <polygon points="48,78 192,58 148,36" fill="#FEF08A" stroke="#CA8A04" stroke-width="2.5"/>
+        <circle cx="102" cy="84" r="7" fill="#CA8A04"/><circle cx="144" cy="78" r="9" fill="#CA8A04"/><circle cx="136" cy="56" r="6" fill="#EAB308"/>
+      </svg>`,
+
+      banane: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <path d="M58 42 Q84 108 184 94 Q146 124 84 104 Q48 90 52 44 Z" fill="#FACC15" stroke="#CA8A04" stroke-width="2.5"/>
+        <rect x="49" y="37" width="10" height="8" rx="2" fill="#78350F"/>
+      </svg>`,
+
+      wasser: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <polygon points="84,30 156,30 146,118 94,118" fill="#E0F2FE" fill-opacity="0.6" stroke="#64748B" stroke-width="2.5"/>
+        <polygon points="88,56 152,56 144,115 96,115" fill="#38BDF8"/>
+        <path d="M120 70 Q132 86 132 94 A12 12 0 1 1 108 94 Q108 86 120 70 Z" fill="#FFFFFF" opacity="0.85"/>
+      </svg>`,
+
+      ei: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <path d="M92 84 H148 L138 112 H102 Z" fill="#6366F1" stroke="#4338CA" stroke-width="2"/>
+        <rect x="94" y="112" width="52" height="8" rx="4" fill="#4338CA"/>
+        <path d="M120 26 C98 26 88 58 92 84 H148 C152 58 142 26 120 26 Z" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+      </svg>`,
+
+      kuchen: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <rect x="56" y="64" width="128" height="48" rx="8" fill="#92400E" stroke="#451A03" stroke-width="2"/>
+        <path d="M56 68 Q72 82 88 68 Q104 82 120 68 Q136 82 152 68 Q168 82 184 68 V58 H56 Z" fill="#F472B6"/>
+        <circle cx="120" cy="46" r="10" fill="#EF4444"/>
+        <path d="M120 36 Q126 24 134 26" fill="none" stroke="#15803D" stroke-width="3" stroke-linecap="round"/>
+      </svg>`,
+
+      // 4. KLEIDUNG (8)
+      hose: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <path d="M84 26 H156 L166 118 H138 L120 64 L102 118 H74 Z" fill="#2563EB" stroke="#1E3A8A" stroke-width="2.5"/>
+        <line x1="84" y1="36" x2="156" y2="36" stroke="#1E3A8A" stroke-width="2"/>
+      </svg>`,
+
+      hemd: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <path d="M84 30 L52 54 L66 72 L84 60 V116 H156 V60 L174 72 L188 54 L156 30 H136 L120 44 L104 30 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="2.5"/>
+        <line x1="120" y1="44" x2="120" y2="116" stroke="#0284C7" stroke-width="2"/>
+      </svg>`,
+
+      schuh: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <path d="M46 96 V64 L78 52 L108 72 H178 C192 72 198 84 198 96 Z" fill="#EF4444" stroke="#991B1B" stroke-width="2.5"/>
+        <rect x="44" y="96" width="156" height="12" rx="5" fill="#F8FAFC" stroke="#475569" stroke-width="2"/>
+      </svg>`,
+
+      jacke: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <path d="M82 28 L46 62 L62 82 L82 64 V116 H158 V64 L178 82 L194 62 L158 28 Z" fill="#F97316" stroke="#9A3412" stroke-width="2.5"/>
+        <line x1="120" y1="28" x2="120" y2="116" stroke="#9A3412" stroke-width="3"/>
+      </svg>`,
+
+      hut: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <path d="M74 84 C74 42 166 42 166 84 Z" fill="#D97706" stroke="#78350F" stroke-width="2.5"/>
+        <rect x="74" y="74" width="92" height="10" fill="#DC2626"/>
+        <ellipse cx="120" cy="88" rx="86" ry="14" fill="#F59E0B" stroke="#78350F" stroke-width="2.5"/>
+      </svg>`,
+
+      kleid: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <path d="M96 26 H144 L148 56 L176 116 H64 L92 56 Z" fill="#F43F5E" stroke="#9F1239" stroke-width="2.5"/>
+        <rect x="91" y="54" width="58" height="7" rx="3" fill="#FBCFE8"/>
+      </svg>`,
+
+      socke: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <path d="M96 26 H134 V78 C134 94 126 106 108 112 L78 118 C64 120 56 108 62 96 C66 88 78 84 96 80 Z" fill="#10B981" stroke="#065F46" stroke-width="2.5"/>
+        <rect x="96" y="34" width="38" height="8" fill="#FACC15"/>
+        <rect x="96" y="48" width="38" height="8" fill="#FFFFFF"/>
+      </svg>`,
+
+      mantel: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <path d="M84 22 L48 64 L64 78 L84 58 V122 H156 V58 L176 78 L192 64 L156 22 Z" fill="#475569" stroke="#1E293B" stroke-width="2.5"/>
+        <line x1="120" y1="22" x2="120" y2="122" stroke="#1E293B" stroke-width="2.5"/>
+        <circle cx="112" cy="56" r="3" fill="#FACC15"/><circle cx="128" cy="56" r="3" fill="#FACC15"/>
+        <circle cx="112" cy="76" r="3" fill="#FACC15"/><circle cx="128" cy="76" r="3" fill="#FACC15"/>
+      </svg>`,
+
+      // 5. HAUS (8)
+      tisch: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <rect x="52" y="56" width="12" height="62" rx="2" fill="#78350F"/>
+        <rect x="176" y="56" width="12" height="62" rx="2" fill="#78350F"/>
+        <rect x="38" y="44" width="164" height="14" rx="4" fill="#B45309" stroke="#78350F" stroke-width="2"/>
+      </svg>`,
+
+      stuhl: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <rect x="84" y="24" width="10" height="96" rx="3" fill="#92400E"/>
+        <rect x="84" y="28" width="66" height="32" rx="4" fill="#D97706" stroke="#78350F" stroke-width="2"/>
+        <rect x="84" y="74" width="74" height="11" rx="4" fill="#B45309" stroke="#78350F" stroke-width="2"/>
+        <rect x="144" y="84" width="10" height="36" rx="3" fill="#92400E"/>
+      </svg>`,
+
+      bett: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <rect x="34" y="44" width="12" height="74" rx="3" fill="#78350F"/>
+        <rect x="194" y="64" width="12" height="54" rx="3" fill="#78350F"/>
+        <rect x="44" y="76" width="152" height="24" rx="4" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+        <rect x="48" y="64" width="34" height="14" rx="6" fill="#E0F2FE"/>
+        <rect x="86" y="74" width="110" height="26" rx="4" fill="#6366F1"/>
+        <rect x="34" y="96" width="172" height="12" rx="2" fill="#92400E"/>
+      </svg>`,
+
+      tuer: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <rect x="82" y="20" width="76" height="102" rx="4" fill="#B45309" stroke="#78350F" stroke-width="3"/>
+        <rect x="94" y="32" width="52" height="34" rx="2" fill="#D97706"/>
+        <rect x="94" y="76" width="52" height="34" rx="2" fill="#D97706"/>
+        <circle cx="146" cy="72" r="4.5" fill="#FACC15"/>
+      </svg>`,
+
+      fenster: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <rect x="68" y="24" width="104" height="92" rx="4" fill="#BAE6FD" stroke="#475569" stroke-width="4"/>
+        <line x1="120" y1="24" x2="120" y2="116" stroke="#475569" stroke-width="4"/>
+        <line x1="68" y1="70" x2="172" y2="70" stroke="#475569" stroke-width="4"/>
+      </svg>`,
+
+      lampe: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <polygon points="82,66 158,66 176,104 64,104" fill="#FEF08A" opacity="0.5"/>
+        <rect x="116" y="66" width="8" height="44" fill="#64748B"/>
+        <rect x="94" y="108" width="52" height="10" rx="5" fill="#334155"/>
+        <polygon points="94,28 146,28 162,68 78,68" fill="#F59E0B" stroke="#B45309" stroke-width="2.5"/>
+      </svg>`,
+
+      buch: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <rect x="74" y="24" width="92" height="94" rx="6" fill="#10B981" stroke="#065F46" stroke-width="2.5"/>
+        <rect x="74" y="24" width="16" height="94" rx="3" fill="#059669"/>
+        <rect x="102" y="42" width="48" height="22" rx="3" fill="#FEF3C7"/>
+      </svg>`,
+
+      schluessel: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <circle cx="74" cy="70" r="24" fill="none" stroke="#F59E0B" stroke-width="10"/>
+        <rect x="94" y="65" width="94" height="10" rx="4" fill="#F59E0B"/>
+        <rect x="150" y="74" width="10" height="18" rx="2" fill="#D97706"/>
+        <rect x="172" y="74" width="10" height="22" rx="2" fill="#D97706"/>
+      </svg>`,
+
+      custom: `<svg viewBox="0 0 240 140" width="100%" height="100%">
+        <rect x="40" y="42" width="160" height="56" rx="16" fill="#4F46E5"/>
+        <text x="120" y="76" font-family="sans-serif" font-weight="800" font-size="18" fill="#FFFFFF" text-anchor="middle">DEUTSCH</text>
+      </svg>`
+    };
+
+    /**
+     * ==================== 42 GERMAN VOCABULARY WORDS ====================
+     */
+    const DEFAULT_WORDS = [
+      // Fahrzeuge (10)
+      { id: 'betonmischer', category: 'Fahrzeuge', article: 'der', noun: 'Betonmischer', english: 'concrete mixer', exampleDe: 'Der Betonmischer dreht sich schnell.', exampleEn: 'The concrete mixer spins fast.', svgKey: 'betonmischer' },
+      { id: 'bagger', category: 'Fahrzeuge', article: 'der', noun: 'Bagger', english: 'excavator', exampleDe: 'Der Bagger gräbt ein tiefes Loch.', exampleEn: 'The excavator digs a deep hole.', svgKey: 'bagger' },
+      { id: 'traktor', category: 'Fahrzeuge', article: 'der', noun: 'Traktor', english: 'tractor', exampleDe: 'Der Traktor fährt auf dem Feld.', exampleEn: 'The tractor drives on the field.', svgKey: 'traktor' },
+      { id: 'lastwagen', category: 'Fahrzeuge', article: 'der', noun: 'Lastwagen', english: 'truck / lorry', exampleDe: 'Der Lastwagen transportiert viele Kisten.', exampleEn: 'The truck transports many boxes.', svgKey: 'lastwagen' },
+      { id: 'zug', category: 'Fahrzeuge', article: 'der', noun: 'Zug', english: 'train', exampleDe: 'Der Zug fährt pünktlich ab.', exampleEn: 'The train departs on time.', svgKey: 'zug' },
+      { id: 'bus', category: 'Fahrzeuge', article: 'der', noun: 'Bus', english: 'bus', exampleDe: 'Der Bus hält an der Haltestelle.', exampleEn: 'The bus stops at the station.', svgKey: 'bus' },
+      { id: 'feuerwehrauto', category: 'Fahrzeuge', article: 'das', noun: 'Feuerwehrauto', english: 'fire engine', exampleDe: 'Das Feuerwehrauto hat eine lange Leiter.', exampleEn: 'The fire engine has a long ladder.', svgKey: 'feuerwehrauto' },
+      { id: 'krankenwagen', category: 'Fahrzeuge', article: 'der', noun: 'Krankenwagen', english: 'ambulance', exampleDe: 'Der Krankenwagen fährt mit Blaulicht.', exampleEn: 'The ambulance drives with blue lights.', svgKey: 'krankenwagen' },
+      { id: 'polizeiauto', category: 'Fahrzeuge', article: 'das', noun: 'Polizeiauto', english: 'police car', exampleDe: 'Das Polizeiauto ist blau und silber.', exampleEn: 'The police car is blue and silver.', svgKey: 'polizeiauto' },
+      { id: 'muellfahrzeug', category: 'Fahrzeuge', article: 'das', noun: 'Müllfahrzeug', english: 'garbage truck', exampleDe: 'Das Müllfahrzeug leert die Tonnen.', exampleEn: 'The garbage truck empties the bins.', svgKey: 'muellfahrzeug' },
+
+      // Tiere (8)
+      { id: 'hund', category: 'Tiere', article: 'der', noun: 'Hund', english: 'dog', exampleDe: 'Der Hund spielt gerne im Park.', exampleEn: 'The dog likes playing in the park.', svgKey: 'hund' },
+      { id: 'katze', category: 'Tiere', article: 'die', noun: 'Katze', english: 'cat', exampleDe: 'Die Katze schläft auf dem Sofa.', exampleEn: 'The cat sleeps on the sofa.', svgKey: 'katze' },
+      { id: 'pferd', category: 'Tiere', article: 'das', noun: 'Pferd', english: 'horse', exampleDe: 'Das Pferd galoppiert über die Wiese.', exampleEn: 'The horse gallops across the meadow.', svgKey: 'pferd' },
+      { id: 'kuh', category: 'Tiere', article: 'die', noun: 'Kuh', english: 'cow', exampleDe: 'Die Kuh frisst frisches Gras.', exampleEn: 'The cow eats fresh grass.', svgKey: 'kuh' },
+      { id: 'schwein', category: 'Tiere', article: 'das', noun: 'Schwein', english: 'pig', exampleDe: 'Das Schwein hat eine rosa Nase.', exampleEn: 'The pig has a pink nose.', svgKey: 'schwein' },
+      { id: 'vogel', category: 'Tiere', article: 'der', noun: 'Vogel', english: 'bird', exampleDe: 'Der Vogel singt morgens im Baum.', exampleEn: 'The bird sings in the tree in the morning.', svgKey: 'vogel' },
+      { id: 'elefant', category: 'Tiere', article: 'der', noun: 'Elefant', english: 'elephant', exampleDe: 'Der Elefant hat einen langen Rüssel.', exampleEn: 'The elephant has a long trunk.', svgKey: 'elefant' },
+      { id: 'loewe', category: 'Tiere', article: 'der', noun: 'Löwe', english: 'lion', exampleDe: 'Der Löwe hat eine große Mähne.', exampleEn: 'The lion has a big mane.', svgKey: 'loewe' },
+
+      // Essen (8)
+      { id: 'apfel', category: 'Essen', article: 'der', noun: 'Apfel', english: 'apple', exampleDe: 'Der Apfel ist rot und knackig.', exampleEn: 'The apple is red and crunchy.', svgKey: 'apfel' },
+      { id: 'brot', category: 'Essen', article: 'das', noun: 'Brot', english: 'bread', exampleDe: 'Das Brot kommt frisch aus dem Ofen.', exampleEn: 'The bread comes fresh out of the oven.', svgKey: 'brot' },
+      { id: 'milch', category: 'Essen', article: 'die', noun: 'Milch', english: 'milk', exampleDe: 'Die Milch steht im Kühlschrank.', exampleEn: 'The milk is in the fridge.', svgKey: 'milch' },
+      { id: 'kaese', category: 'Essen', article: 'der', noun: 'Käse', english: 'cheese', exampleDe: 'Der Käse schmeckt lecker auf Brot.', exampleEn: 'The cheese tastes delicious on bread.', svgKey: 'kaese' },
+      { id: 'banane', category: 'Essen', article: 'die', noun: 'Banane', english: 'banana', exampleDe: 'Die Banane ist süß und gelb.', exampleEn: 'The banana is sweet and yellow.', svgKey: 'banane' },
+      { id: 'wasser', category: 'Essen', article: 'das', noun: 'Wasser', english: 'water', exampleDe: 'Das Wasser ist kalt und erfrischend.', exampleEn: 'The water is cold and refreshing.', svgKey: 'wasser' },
+      { id: 'ei', category: 'Essen', article: 'das', noun: 'Ei', english: 'egg', exampleDe: 'Ich esse zum Frühstück ein Ei.', exampleEn: 'I eat an egg for breakfast.', svgKey: 'ei' },
+      { id: 'kuchen', category: 'Essen', article: 'der', noun: 'Kuchen', english: 'cake', exampleDe: 'Der Kuchen hat eine Kirsche oben drauf.', exampleEn: 'The cake has a cherry on top.', svgKey: 'kuchen' },
+
+      // Kleidung (8)
+      { id: 'hose', category: 'Kleidung', article: 'die', noun: 'Hose', english: 'trousers / pants', exampleDe: 'Die Hose ist dunkelblau.', exampleEn: 'The trousers are dark blue.', svgKey: 'hose' },
+      { id: 'hemd', category: 'Kleidung', article: 'das', noun: 'Hemd', english: 'shirt', exampleDe: 'Das Hemd ist hellblau.', exampleEn: 'The shirt is light blue.', svgKey: 'hemd' },
+      { id: 'schuh', category: 'Kleidung', article: 'der', noun: 'Schuh', english: 'shoe', exampleDe: 'Der Schuh passt mir perfekt.', exampleEn: 'The shoe fits me perfectly.', svgKey: 'schuh' },
+      { id: 'jacke', category: 'Kleidung', article: 'die', noun: 'Jacke', english: 'jacket', exampleDe: 'Zieh bitte deine warme Jacke an!', exampleEn: 'Please put on your warm jacket!', svgKey: 'jacke' },
+      { id: 'hut', category: 'Kleidung', article: 'der', noun: 'Hut', english: 'hat', exampleDe: 'Der Hut schützt vor der Sonne.', exampleEn: 'The hat protects from the sun.', svgKey: 'hut' },
+      { id: 'kleid', category: 'Kleidung', article: 'das', noun: 'Kleid', english: 'dress', exampleDe: 'Das Kleid ist ideal für den Sommer.', exampleEn: 'The dress is ideal for summer.', svgKey: 'kleid' },
+      { id: 'socke', category: 'Kleidung', article: 'die', noun: 'Socke', english: 'sock', exampleDe: 'Wo ist meine zweite Socke?', exampleEn: 'Where is my second sock?', svgKey: 'socke' },
+      { id: 'mantel', category: 'Kleidung', article: 'der', noun: 'Mantel', english: 'coat', exampleDe: 'Im Winter trage ich einen Mantel.', exampleEn: 'In winter I wear a coat.', svgKey: 'mantel' },
+
+      // Haus (8)
+      { id: 'tisch', category: 'Haus', article: 'der', noun: 'Tisch', english: 'table', exampleDe: 'Das Essen steht auf dem Tisch.', exampleEn: 'The food is on the table.', svgKey: 'tisch' },
+      { id: 'stuhl', category: 'Haus', article: 'der', noun: 'Stuhl', english: 'chair', exampleDe: 'Der Stuhl steht neben dem Fenster.', exampleEn: 'The chair stands next to the window.', svgKey: 'stuhl' },
+      { id: 'bett', category: 'Haus', article: 'das', noun: 'Bett', english: 'bed', exampleDe: 'Das Bett ist sehr gemütlich.', exampleEn: 'The bed is very comfortable.', svgKey: 'bett' },
+      { id: 'tuer', category: 'Haus', article: 'die', noun: 'Tür', english: 'door', exampleDe: 'Bitte mach die Tür zu.', exampleEn: 'Please close the door.', svgKey: 'tuer' },
+      { id: 'fenster', category: 'Haus', article: 'das', noun: 'Fenster', english: 'window', exampleDe: 'Ich schaue aus dem Fenster.', exampleEn: 'I look out of the window.', svgKey: 'fenster' },
+      { id: 'lampe', category: 'Haus', article: 'die', noun: 'Lampe', english: 'lamp', exampleDe: 'Die Lampe macht warmes Licht.', exampleEn: 'The lamp gives warm light.', svgKey: 'lampe' },
+      { id: 'buch', category: 'Haus', article: 'das', noun: 'Buch', english: 'book', exampleDe: 'Das Buch hat spannende Bilder.', exampleEn: 'The book has exciting pictures.', svgKey: 'buch' },
+      { id: 'schluessel', category: 'Haus', article: 'der', noun: 'Schlüssel', english: 'key', exampleDe: 'Der Schlüssel öffnet die Haustür.', exampleEn: 'The key opens the front door.', svgKey: 'schluessel' }
+    ];
+
+    /**
+     * ==================== APPLICATION STATE ====================
+     */
+    let words = [];
+    let selectedCategory = 'all';
+    let deck = [];
+    let fcIndex = 0;
+    let isFlipped = false;
+    let showHint = false;
+    let deferredInstallPrompt = null;
+
+    let score = 0;
+    let streak = 0;
+
+    let aqCurrent = null;
+    let aqAnswered = false;
+    let aqCorrectCount = 0;
+    let aqTotalCount = 0;
+
+    let wqCurrent = null;
+    let wqAnswered = false;
+    let wqCorrectCount = 0;
+    let wqTotalCount = 0;
+
+    let currentFilter = 'all';
+    let searchQuery = '';
+
+    function getActiveWords() {
+      if (selectedCategory === 'all') return words;
+      return words.filter(w => w.category === selectedCategory);
+    }
+
+    function getGenderMeta(article) {
+      if (article === 'der') {
+        return { label: 'Maskulin (der)', badgeClass: 'badge-der', textClass: 'text-der', borderClass: 'border-der', bgClass: 'bg-der' };
+      }
+      if (article === 'die') {
+        return { label: 'Feminin (die)', badgeClass: 'badge-die', textClass: 'text-die', borderClass: 'border-die', bgClass: 'bg-die' };
+      }
+      return { label: 'Neutrum (das)', badgeClass: 'badge-das', textClass: 'text-das', borderClass: 'border-das', bgClass: 'bg-das' };
+    }
+
+    /**
+     * Safe German TTS with visual toast feedback
+     */
+    function speakGerman(text) {
+      showToast(`🔊 ${text}`);
+      try {
+        if (typeof window.speechSynthesis !== 'undefined') {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'de-DE';
+          u.rate = 0.92;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      toastMsg.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 1900);
+    }
+
+    function updateStatsUI() {
+      document.getElementById('score-count').textContent = score;
+      document.getElementById('streak-count').textContent = streak;
+      safeSetStorage('dk_stats', JSON.stringify({ score, streak }));
+    }
+
+    function recordAnswer(isCorrect) {
+      if (isCorrect) {
+        score += 10;
+        streak += 1;
+        const pill = document.getElementById('streak-pill');
+        pill.classList.remove('animate-pop');
+        void pill.offsetWidth;
+        pill.classList.add('animate-pop');
+      } else {
+        streak = 0;
+      }
+      updateStatsUI();
+    }
+
+    function updateCategoryCounts() {
+      const allBtn = document.querySelector('.cat-pill[data-cat="all"]');
+      if (allBtn) allBtn.textContent = `All Words (${words.length})`;
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.cat === cat);
+      });
+      deck = [...getActiveWords()];
+      fcIndex = 0;
+      renderFlashcard();
+      loadNextArticleQuestion();
+      loadNextWordQuestion();
+      renderWordList();
+    }
+
+    /**
+     * ==================== TAB 1: FLASHCARDS ====================
+     */
+    function renderFlashcard() {
+      if (deck.length === 0) return;
+      const item = deck[fcIndex];
+      const meta = getGenderMeta(item.article);
+      const svgMarkup = WORD_SVGS[item.svgKey] || WORD_SVGS.custom;
+
+      isFlipped = false;
+      document.getElementById('fc-card-inner').classList.remove('flipped');
+
+      document.getElementById('fc-counter').textContent = `${fcIndex + 1} / ${deck.length}`;
+      document.getElementById('fc-progress').style.width = `${((fcIndex + 1) / deck.length) * 100}%`;
+
+      // Front
+      document.getElementById('fc-cat-badge').textContent = item.category;
+      document.getElementById('fc-front-svg').innerHTML = svgMarkup;
+      document.getElementById('fc-english').textContent = item.english;
+
+      const hintEl = document.getElementById('fc-hint-text');
+      hintEl.textContent = `Hint: ${item.article} ${item.noun.slice(0, 2)}...`;
+      hintEl.classList.toggle('visible', showHint);
+
+      // Back
+      const backFace = document.getElementById('fc-back-face');
+      backFace.className = `card-face card-back ${meta.borderClass}`;
+
+      const badge = document.getElementById('fc-gender-badge');
+      badge.className = `gender-badge ${meta.badgeClass}`;
+      badge.textContent = meta.label;
+
+      document.getElementById('fc-back-svg').innerHTML = svgMarkup;
+
+      const artEl = document.getElementById('fc-article');
+      artEl.textContent = item.article;
+      artEl.className = meta.textClass;
+
+      document.getElementById('fc-noun').textContent = item.noun;
+      document.getElementById('fc-back-english').textContent = item.english;
+      document.getElementById('fc-example-de').textContent = `„${item.exampleDe}“`;
+      document.getElementById('fc-example-en').textContent = item.exampleEn;
+    }
+
+    function flipCard() {
+      isFlipped = !isFlipped;
+      const inner = document.getElementById('fc-card-inner');
+      inner.classList.toggle('flipped', isFlipped);
+      if (isFlipped && deck[fcIndex]) {
+        const item = deck[fcIndex];
+        speakGerman(`${item.article} ${item.noun}`);
+      }
+    }
+
+    /**
+     * ==================== TAB 2: ARTICLE QUIZ ====================
+     */
+    function loadNextArticleQuestion() {
+      aqAnswered = false;
+      document.getElementById('aq-next-btn').classList.add('hidden');
+      document.getElementById('aq-feedback').innerHTML = '';
+
+      const pool = getActiveWords();
+      let candidates = pool.filter(w => !aqCurrent || w.id !== aqCurrent.id);
+      if (candidates.length === 0) candidates = pool;
+      aqCurrent = candidates[Math.floor(Math.random() * candidates.length)];
+
+      document.getElementById('aq-svg').innerHTML = WORD_SVGS[aqCurrent.svgKey] || WORD_SVGS.custom;
+      document.getElementById('aq-english').textContent = `${aqCurrent.category} · ${aqCurrent.english}`;
+      document.getElementById('aq-noun').textContent = aqCurrent.noun;
+
+      const blankEl = document.getElementById('aq-blank');
+      blankEl.textContent = '_____';
+      blankEl.className = 'aq-blank';
+
+      document.querySelectorAll('.aq-btn').forEach(btn => {
+        btn.disabled = false;
+        btn.classList.remove('ring-correct', 'ring-wrong', 'dimmed', 'animate-shake');
+      });
+    }
+
+    function handleArticleGuess(chosen) {
+      if (aqAnswered || !aqCurrent) return;
+      aqAnswered = true;
+      aqTotalCount++;
+
+      const isCorrect = chosen === aqCurrent.article;
+      const meta = getGenderMeta(aqCurrent.article);
+      const blankEl = document.getElementById('aq-blank');
+      const feedbackEl = document.getElementById('aq-feedback');
+
+      blankEl.textContent = aqCurrent.article;
+      blankEl.className = `aq-blank ${meta.badgeClass}`;
+
+      document.querySelectorAll('.aq-btn').forEach(btn => {
+        btn.disabled = true;
+        const art = btn.dataset.article;
+        if (art === aqCurrent.article) {
+          btn.classList.add('ring-correct');
+        } else if (art === chosen && !isCorrect) {
+          btn.classList.add('ring-wrong', 'animate-shake');
+        } else {
+          btn.classList.add('dimmed');
+        }
+      });
+
+      if (isCorrect) {
+        aqCorrectCount++;
+        feedbackEl.innerHTML = `<span class="text-das">✓ Richtig! ${aqCurrent.article} ${aqCurrent.noun}</span>`;
+      } else {
+        feedbackEl.innerHTML = `<span class="text-die">✗ Es heißt: ${aqCurrent.article} ${aqCurrent.noun}</span>`;
+      }
+
+      document.getElementById('aq-stats').textContent = `${aqCorrectCount} / ${aqTotalCount} Correct`;
+      recordAnswer(isCorrect);
+      speakGerman(`${aqCurrent.article} ${aqCurrent.noun}`);
+      document.getElementById('aq-next-btn').classList.remove('hidden');
+    }
+
+    /**
+     * ==================== TAB 3: WORD QUIZ ====================
+     */
+    function loadNextWordQuestion() {
+      wqAnswered = false;
+      document.getElementById('wq-next-btn').classList.add('hidden');
+
+      const pool = getActiveWords();
+      let candidates = pool.filter(w => !wqCurrent || w.id !== wqCurrent.id);
+      if (candidates.length === 0) candidates = pool;
+      wqCurrent = candidates[Math.floor(Math.random() * candidates.length)];
+
+      document.getElementById('wq-svg').innerHTML = WORD_SVGS[wqCurrent.svgKey] || WORD_SVGS.custom;
+      document.getElementById('wq-english').textContent = wqCurrent.english;
+
+      let distractorPool = pool.filter(w => w.id !== wqCurrent.id);
+      if (distractorPool.length < 3) {
+        distractorPool = words.filter(w => w.id !== wqCurrent.id);
+      }
+      const distractors = distractorPool.sort(() => Math.random() - 0.5).slice(0, 3);
+      const options = [wqCurrent, ...distractors].sort(() => Math.random() - 0.5);
+
+      const container = document.getElementById('wq-options');
+      container.innerHTML = '';
+
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.id = opt.id;
+        btn.className = 'wq-opt-btn';
+        btn.innerHTML = `
+          <span>
+            <span class="wq-art" style="color:var(--text-muted); font-weight:700; margin-right:5px;">${opt.article}</span>
+            <span>${opt.noun}</span>
+          </span>
+          <span class="wq-icon"></span>
+        `;
+        btn.addEventListener('click', () => handleWordGuess(opt, btn));
+        container.appendChild(btn);
+      });
+    }
+
+    function handleWordGuess(selectedOpt, clickedBtn) {
+      if (wqAnswered || !wqCurrent) return;
+      wqAnswered = true;
+      wqTotalCount++;
+
+      const isCorrect = selectedOpt.id === wqCurrent.id;
+      document.querySelectorAll('.wq-opt-btn').forEach(btn => {
+        btn.disabled = true;
+        const optItem = words.find(w => w.id === btn.dataset.id);
+        const meta = getGenderMeta(optItem.article);
+        const artSpan = btn.querySelector('.wq-art');
+        artSpan.style.color = '';
+        artSpan.className = `wq-art ${meta.textClass}`;
+
+        const iconSpan = btn.querySelector('.wq-icon');
+        if (optItem.id === wqCurrent.id) {
+          btn.classList.add('wq-opt-correct');
+          iconSpan.textContent = '✓';
+          iconSpan.className = 'wq-icon text-das';
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.classList.add('wq-opt-wrong', 'animate-shake');
+          iconSpan.textContent = '✗';
+          iconSpan.className = 'wq-icon text-die';
+        } else {
+          btn.classList.add('dimmed');
+        }
+      });
+
+      if (isCorrect) wqCorrectCount++;
+      document.getElementById('wq-stats').textContent = `${wqCorrectCount} / ${wqTotalCount} Correct`;
+      recordAnswer(isCorrect);
+      speakGerman(`${wqCurrent.article} ${wqCurrent.noun}`);
+      document.getElementById('wq-next-btn').classList.remove('hidden');
+    }
+
+    /**
+     * ==================== TAB 4: WORD LIST ====================
+     */
+    function renderWordList() {
+      const container = document.getElementById('wl-container');
+      container.innerHTML = '';
+
+      let list = getActiveWords();
+      const allFilterBtn = document.querySelector('.wl-filter-btn[data-filter="all"]');
+      if (allFilterBtn) allFilterBtn.textContent = `All (${list.length})`;
+
+      if (currentFilter !== 'all') {
+        list = list.filter(w => w.article === currentFilter);
+      }
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        list = list.filter(w =>
+          w.noun.toLowerCase().includes(q) ||
+          w.english.toLowerCase().includes(q) ||
+          w.article.toLowerCase().includes(q)
+        );
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="quiz-prompt-card"><p class="section-sub">No matching words found.</p></div>`;
+        return;
+      }
+
+      list.forEach(item => {
+        const meta = getGenderMeta(item.article);
+        const row = document.createElement('div');
+        row.className = 'wl-item';
+        row.innerHTML = `
+          <div class="wl-left">
+            <div class="wl-thumb">${WORD_SVGS[item.svgKey] || WORD_SVGS.custom}</div>
+            <div>
+              <div class="wl-word-row">
+                <span class="wl-art-tag ${meta.bgClass}">${item.article}</span>
+                <span class="wl-noun">${item.noun}</span>
+              </div>
+              <div class="wl-meta">${item.english} · ${item.category}</div>
+            </div>
+          </div>
+          <div class="wl-audio-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+          </div>
+        `;
+        row.addEventListener('click', () => speakGerman(`${item.article} ${item.noun}`));
+        container.appendChild(row);
+      });
+    }
+
+    /**
+     * ==================== NAVIGATION & INITIALIZATION ====================
+     */
+    function switchTab(tabName) {
+      ['flashcards', 'articles', 'wordquiz', 'wordlist'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+
+      if (tabName === 'articles' && !aqCurrent) loadNextArticleQuestion();
+      if (tabName === 'wordquiz' && !wqCurrent) loadNextWordQuestion();
+      if (tabName === 'wordlist') renderWordList();
+    }
+
+    function initApp() {
+      // Load persisted custom words, stats, and theme safely
+      let savedCustom = [];
+      try {
+        savedCustom = JSON.parse(safeGetStorage('dk_custom_words') || '[]');
+      } catch (e) {}
+      words = [...DEFAULT_WORDS, ...savedCustom];
+
+      try {
+        const st = JSON.parse(safeGetStorage('dk_stats') || '{"score":0,"streak":0}');
+        score = st.score || 0;
+        streak = st.streak || 0;
+      } catch (e) {}
+
+      const savedTheme = safeGetStorage('dk_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('icon-sun').classList.remove('hidden');
+        document.getElementById('icon-moon').classList.add('hidden');
+      }
+
+      deck = [...getActiveWords()];
+      updateCategoryCounts();
+      updateStatsUI();
+      renderFlashcard();
+
+      // Bottom Navigation
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Category Filter Pills
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.addEventListener('click', () => selectCategory(btn.dataset.cat));
+      });
+
+      // Theme Toggle
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
+        document.getElementById('icon-moon').classList.toggle('hidden', isDark);
+        safeSetStorage('dk_theme', isDark ? 'dark' : 'light');
+      });
+
+      // PWA Install Button (appears on Android Chrome when hosted on GitHub Pages)
+      const installBtn = document.getElementById('pwa-install-btn');
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        installBtn.classList.remove('hidden');
+      });
+      installBtn.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const res = await deferredInstallPrompt.userChoice;
+        if (res && res.outcome === 'accepted') installBtn.classList.add('hidden');
+        deferredInstallPrompt = null;
+      });
+
+      // Flashcard Events
+      document.getElementById('fc-card-wrapper').addEventListener('click', (e) => {
+        if (e.target.closest('#fc-speak-btn')) return;
+        flipCard();
+      });
+
+      document.getElementById('fc-flip-btn').addEventListener('click', flipCard);
+
+      document.getElementById('fc-speak-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const item = deck[fcIndex];
+        if (item) speakGerman(`${item.article} ${item.noun}`);
+      });
+
+      document.getElementById('fc-prev').addEventListener('click', () => {
+        fcIndex = (fcIndex - 1 + deck.length) % deck.length;
+        renderFlashcard();
+      });
+
+      document.getElementById('fc-next').addEventListener('click', () => {
+        fcIndex = (fcIndex + 1) % deck.length;
+        renderFlashcard();
+      });
+
+      document.getElementById('fc-shuffle').addEventListener('click', () => {
+        deck = [...getActiveWords()].sort(() => Math.random() - 0.5);
+        fcIndex = 0;
+        renderFlashcard();
+        showToast('Deck shuffled!');
+      });
+
+      document.getElementById('fc-hint-toggle').addEventListener('click', (e) => {
+        showHint = !showHint;
+        e.currentTarget.textContent = showHint ? 'Show Hint: On' : 'Show Hint: Off';
+        document.getElementById('fc-hint-text').classList.toggle('visible', showHint);
+      });
+
+      // Touch Swipe on Flashcards
+      let startX = 0;
+      const wrapper = document.getElementById('fc-card-wrapper');
+      wrapper.addEventListener('touchstart', e => { startX = e.changedTouches[0].screenX; }, { passive: true });
+      wrapper.addEventListener('touchend', e => {
+        const diff = e.changedTouches[0].screenX - startX;
+        if (Math.abs(diff) > 50) {
+          fcIndex = diff < 0 ? (fcIndex + 1) % deck.length : (fcIndex - 1 + deck.length) % deck.length;
+          renderFlashcard();
+        }
+      }, { passive: true });
+
+      // Article Quiz Events
+      document.querySelectorAll('.aq-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleArticleGuess(btn.dataset.article));
+      });
+      document.getElementById('aq-next-btn').addEventListener('click', loadNextArticleQuestion);
+
+      // Word Quiz Events
+      document.getElementById('wq-next-btn').addEventListener('click', loadNextWordQuestion);
+
+      // Word List Filter & Search
+      document.querySelectorAll('.wl-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentFilter = btn.dataset.filter;
+          document.querySelectorAll('.wl-filter-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          renderWordList();
+        });
+      });
+
+      document.getElementById('wl-search').addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderWordList();
+      });
+
+      // Add Custom Word Modal
+      const modal = document.getElementById('add-modal');
+      document.getElementById('open-add-modal').addEventListener('click', () => modal.classList.remove('hidden'));
+      document.getElementById('close-add-modal').addEventListener('click', () => modal.classList.add('hidden'));
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.add('hidden');
+      });
+
+      document.getElementById('add-word-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const article = document.querySelector('input[name="new-article"]:checked').value;
+        const category = document.getElementById('new-category').value;
+        const rawNoun = document.getElementById('new-noun').value.trim();
+        const english = document.getElementById('new-english').value.trim();
+        if (!rawNoun || !english) return;
+
+        const noun = rawNoun.charAt(0).toUpperCase() + rawNoun.slice(1);
+        const capArt = article.charAt(0).toUpperCase() + article.slice(1);
+        const entry = {
+          id: 'custom_' + Date.now(),
+          category,
+          article,
+          noun,
+          english,
+          exampleDe: `${capArt} ${noun} ist neu in meiner Liste.`,
+          exampleEn: `The ${english} is new in my list.`,
+          svgKey: 'custom'
+        };
+
+        words.push(entry);
+        const customList = words.filter(w => w.id.startsWith('custom_'));
+        safeSetStorage('dk_custom_words', JSON.stringify(customList));
+
+        updateCategoryCounts();
+        deck = [...getActiveWords()];
+        document.getElementById('add-word-form').reset();
+        modal.classList.add('hidden');
+        renderWordList();
+        renderFlashcard();
+        showToast(`Added "${article} ${noun}"!`);
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
+```
